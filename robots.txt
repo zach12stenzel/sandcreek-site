@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sandcreekoutdoorservicesinc.ai/sitemap.xml

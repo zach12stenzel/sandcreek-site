@@ -1,0 +1,13 @@
+# Cloudflare Pages config for local testing (`npx wrangler pages dev .`) and deploys.
+name = "sandcreek-outdoor-services"
+compatibility_date = "2026-12-01"
+pages_build_output_dir = "."
+
+[vars]
+AI_PROVIDER = "gemini"
+GEMINI_IMAGE_MODEL = "gemini-2.5-flash-image"
+DAILY_LIMIT = "6"
+
+# Secrets are NOT stored here. Add them with:
+#   npx wrangler pages secret put GEMINI_API_KEY
+# or in the Cloudflare dashboard: Pages project > Settings > Variables and Secrets (type: Secret).
