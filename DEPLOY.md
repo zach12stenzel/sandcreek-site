@@ -51,7 +51,7 @@ so leads still reach you.
    * `QUOTE_TO_EMAIL`: Secret, the inbox that should get quote requests.
 3. Retry the deployment and send yourself a test request from the Contact page.
 4. Until you verify a domain in Resend, it can only deliver to the email address on your Resend account, so sign up
-   with the inbox you want quotes sent to. Step 4b shows how to send from your own `scosinc.com` address instead.
+   with the inbox you want quotes sent to. Step 4b shows how to send from your own domain instead.
 
 ---
 
@@ -78,25 +78,43 @@ which is free and is the only way the bare address (without `www`) can reach a C
 
 ---
 
-## Step 4b: Buy scosinc.com and set up zach@scosinc.com (20 minutes)
-1. **Buy the domain:** account.squarespace.com → **Domains → Get a domain** → search `scosinc.com`. If it's taken,
-   try `scos-inc.com` or `sandcreekos.com`. Keeping it at Squarespace puts both domains in one account.
-2. **Add Google Workspace at checkout, or right after** (Domains → `scosinc.com` → **Email → Google Workspace**).
-   It's the same Gmail you use now, on your own address. Choose the Business Starter plan and create the user
-   **zach@scosinc.com**. Squarespace adds the mail (MX) records for you because this domain keeps Squarespace DNS.
-3. In Google Workspace (admin.google.com), finish the sign-in, then turn on **Gmail → Authenticate email (DKIM)**
-   so your emails don't land in spam. Squarespace may add this record automatically; if not, copy the record into
-   Squarespace → `scosinc.com` → DNS → Custom records.
-4. **Put the new email to work on the website:**
-   * Cloudflare Pages secret `QUOTE_TO_EMAIL` = `zach@scosinc.com` (quote requests go there).
-   * To show the email on the site, rebuild with `SITE_EMAIL=zach@scosinc.com python3 build.py` and push
-     (or ask Claude to do it).
-   * Optional: make the quote emails come from your own domain. In Resend → **Domains**, add `scosinc.com` and copy
-     its records into Squarespace DNS. Then set the secret `QUOTE_FROM` = `Sand Creek Website <quotes@scosinc.com>`.
-5. Update your Google Business Profile, Facebook and Instagram with the new email.
+## Step 4b: Business email on your website domain, e.g. zach@sandcreekoutdoorservicesinc.ai (20 minutes)
+Do this **after Step 4**, once the domain shows **Active** in Cloudflare. From then on the domain's DNS lives in
+Cloudflare, so all mail records go into **Cloudflare → sandcreekoutdoorservicesinc.ai → DNS**, not Squarespace.
 
-Cheaper option: Squarespace and Cloudflare both offer **free email forwarding** (for example zach@scosinc.com to your
-Gmail). It only receives, though; replying from the business address still needs Google Workspace or a similar service.
+> Tip: the domain is long to type. A short alias like **info@sandcreekoutdoorservicesinc.ai** is easy to add (step 3), but
+> people will still have to spell the domain. You can buy a short domain later and add it as an alias in Google Workspace.
+
+**Option A, recommended: Google Workspace (send and receive, Gmail as usual)**
+1. Go to **workspace.google.com** → Get started → Business Starter → when asked for a domain, choose
+   **"Use a domain I already own"** → `sandcreekoutdoorservicesinc.ai`. Create the user **zach@sandcreekoutdoorservicesinc.ai**.
+2. **Verify the domain:** Google gives you a TXT record. Add it in Cloudflare → DNS → **Add record** (Type `TXT`, Name `@`).
+   If Google offers "Sign in to Cloudflare" to add it automatically, that works too.
+3. **Turn on Gmail:** in admin.google.com → Gmail setup, Google shows the **MX record** (currently one record:
+   `smtp.google.com`, priority `1`). Add it in Cloudflare DNS (Type `MX`, Name `@`). Remove any other MX records.
+   Optional: under Users → zach → **Add alternate email**, add `info@` or `quotes@`.
+4. **Keep your email out of spam.** Add these in Cloudflare DNS:
+   * SPF: Type `TXT`, Name `@`, Content `v=spf1 include:_spf.google.com ~all`
+   * DKIM: admin.google.com → Apps → Gmail → **Authenticate email** → Generate → add the `google._domainkey` TXT record
+     it shows → back in Google, click **Start authentication**.
+   * DMARC: Type `TXT`, Name `_dmarc`, Content `v=DMARC1; p=none; rua=mailto:zach@sandcreekoutdoorservicesinc.ai`
+5. Send a test email to and from the new address.
+
+**Option B, free: Cloudflare Email Routing (receive only)**
+Cloudflare → sandcreekoutdoorservicesinc.ai → **Email → Email Routing** → Enable. Create the address
+`zach@sandcreekoutdoorservicesinc.ai` and forward it to your current Gmail. Cloudflare adds the records itself.
+This only *receives*: replies still come from your Gmail address. Switch to Option A whenever you're ready
+(turn Email Routing off first).
+
+**Then put the email to work on the website**
+* Cloudflare Pages secret `QUOTE_TO_EMAIL` = `zach@sandcreekoutdoorservicesinc.ai` (quote requests go there).
+* Show it on the site: rebuild with `SITE_EMAIL=zach@sandcreekoutdoorservicesinc.ai python3 build.py` and push,
+  or ask Claude to do it. Wait until the mailbox works so no messages bounce.
+* Optional: send quote emails from your own domain. In Resend → **Domains**, add `sandcreekoutdoorservicesinc.ai`
+  and add the records it shows in Cloudflare DNS. Resend uses a `send.` subdomain, so it doesn't clash with
+  Google's MX or SPF records. Then set the secret
+  `QUOTE_FROM` = `Sand Creek Website <quotes@sandcreekoutdoorservicesinc.ai>`.
+* Update your Google Business Profile, Facebook and Instagram with the new email.
 
 ---
 
