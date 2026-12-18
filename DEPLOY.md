@@ -50,20 +50,53 @@ so leads still reach you.
    * `RESEND_API_KEY`: Secret, the key from Resend.
    * `QUOTE_TO_EMAIL`: Secret, the inbox that should get quote requests.
 3. Retry the deployment and send yourself a test request from the Contact page.
-4. Later, once your domain is on Cloudflare (Step 4): in Resend → **Domains**, add `sandcreekoutdoorservicesinc.ai`
-   and copy the DNS records it shows into Cloudflare DNS. Then add one more **Secret**:
-   `QUOTE_FROM` = `Sand Creek Website <quotes@sandcreekoutdoorservicesinc.ai>`.
-   Until then, Resend can only deliver to the email address on your Resend account, so sign up with the inbox you want quotes sent to.
+4. Until you verify a domain in Resend, it can only deliver to the email address on your Resend account, so sign up
+   with the inbox you want quotes sent to. Step 4b shows how to send from your own `scosinc.com` address instead.
 
 ---
 
-## Step 4: Connect sandcreekoutdoorservicesinc.ai (10 minutes + DNS wait)
-1. In the Pages project → **Custom domains → Set up a custom domain** → enter `sandcreekoutdoorservicesinc.ai`.
-2. Cloudflare will ask you to **add the domain to Cloudflare**. Follow it: it gives you **two nameservers**.
-3. Log in where you bought the domain, find **Nameservers**, and replace them with Cloudflare's two.
-   `.ai` domains can take a few hours, occasionally up to 24, to switch.
-4. Back in Pages → Custom domains, also add `www.sandcreekoutdoorservicesinc.ai` so both addresses work.
-5. HTTPS is automatic. When the domain shows **Active**, the site is live at https://sandcreekoutdoorservicesinc.ai
+## Step 4: Connect sandcreekoutdoorservicesinc.ai from Squarespace Domains (15 minutes + DNS wait)
+The domain stays **registered and paid for at Squarespace**. Only its DNS (where it points) moves to Cloudflare,
+which is free and is the only way the bare address (without `www`) can reach a Cloudflare Pages site.
+
+> **Why not host the site itself on Squarespace?** Squarespace can't import a hand-built site like this one, and it
+> can't run the AI Design Studio or the quote emailer. You'd have to rebuild every page in its editor and lose those
+> features. Squarespace stays your domain registrar; Cloudflare hosts the site.
+
+1. **Cloudflare:** dash.cloudflare.com → **Add a domain** → `sandcreekoutdoorservicesinc.ai` → **Free** plan.
+   Cloudflare imports any existing records and shows you **two nameservers** (like `ada.ns.cloudflare.com`).
+2. **Squarespace:** account.squarespace.com → **Domains** → `sandcreekoutdoorservicesinc.ai` → **DNS**:
+   * If **DNSSEC** is on, turn it **off** first (otherwise the switch breaks the domain for a day or two).
+   * **Domain Nameservers → Use custom nameservers** → enter Cloudflare's two nameservers → Save.
+   * Squarespace's own DNS records stop being used after this, so anything you need, add it in Cloudflare instead.
+3. Wait for Cloudflare to email you that the domain is **Active**. `.ai` domains usually take a few hours, up to 24.
+4. **Cloudflare → your Pages project → Custom domains → Set up a custom domain** → add `sandcreekoutdoorservicesinc.ai`,
+   then add `www.sandcreekoutdoorservicesinc.ai` too. Cloudflare creates the DNS records itself.
+5. HTTPS is automatic. The site is live at https://sandcreekoutdoorservicesinc.ai
+6. Optional, later: once DNSSEC is off and the domain is on Cloudflare, you can re-enable DNSSEC from Cloudflare
+   (DNS → Settings) and paste the DS record it gives you back into Squarespace.
+
+---
+
+## Step 4b: Buy scosinc.com and set up zach@scosinc.com (20 minutes)
+1. **Buy the domain:** account.squarespace.com → **Domains → Get a domain** → search `scosinc.com`. If it's taken,
+   try `scos-inc.com` or `sandcreekos.com`. Keeping it at Squarespace puts both domains in one account.
+2. **Add Google Workspace at checkout, or right after** (Domains → `scosinc.com` → **Email → Google Workspace**).
+   It's the same Gmail you use now, on your own address. Choose the Business Starter plan and create the user
+   **zach@scosinc.com**. Squarespace adds the mail (MX) records for you because this domain keeps Squarespace DNS.
+3. In Google Workspace (admin.google.com), finish the sign-in, then turn on **Gmail → Authenticate email (DKIM)**
+   so your emails don't land in spam. Squarespace may add this record automatically; if not, copy the record into
+   Squarespace → `scosinc.com` → DNS → Custom records.
+4. **Put the new email to work on the website:**
+   * Cloudflare Pages secret `QUOTE_TO_EMAIL` = `zach@scosinc.com` (quote requests go there).
+   * To show the email on the site, rebuild with `SITE_EMAIL=zach@scosinc.com python3 build.py` and push
+     (or ask Claude to do it).
+   * Optional: make the quote emails come from your own domain. In Resend → **Domains**, add `scosinc.com` and copy
+     its records into Squarespace DNS. Then set the secret `QUOTE_FROM` = `Sand Creek Website <quotes@scosinc.com>`.
+5. Update your Google Business Profile, Facebook and Instagram with the new email.
+
+Cheaper option: Squarespace and Cloudflare both offer **free email forwarding** (for example zach@scosinc.com to your
+Gmail). It only receives, though; replying from the business address still needs Google Workspace or a similar service.
 
 ---
 
