@@ -76,24 +76,33 @@
       if (fd.get('_gotcha')) return; // honeypot
       const status = form.querySelector('.form-status');
       const endpoint = form.dataset.endpoint;
-      if (!endpoint) { // no form backend configured yet: hand off to the visitor's email app
+      // Fallback when no form backend is live yet: open the visitor's email app or a text message to us.
+      const handOff = () => {
         const lines = [...fd.entries()].filter(([k, v]) => v && !['_gotcha', 'design_thumb'].includes(k)).map(([k, v]) => `${k}: ${v}`);
         if (form.dataset.mailto) {
           location.href = `mailto:${form.dataset.mailto}?subject=${encodeURIComponent('Quote request — ' + (fd.get('name') || 'website'))}&body=${encodeURIComponent(lines.join('\n'))}`;
-        } else { // no email set: open a text message to the business phone instead
+        } else {
           const sep = /iPad|iPhone|iPod|Macintosh/.test(navigator.userAgent) ? '&' : '?';
           location.href = `${form.dataset.sms}${sep}body=${encodeURIComponent('Quote request\n' + lines.join('\n'))}`;
           status.textContent = 'Opening a text message to us — or call (316) 416-5496.';
         }
-        return;
-      }
+      };
+      if (!endpoint) return handOff();
       status.textContent = 'Sending…';
+      const btn = form.querySelector('button[type=submit]'); btn.disabled = true;
       try {
         const r = await fetch(endpoint, { method: 'POST', body: fd, headers: { Accept: 'application/json' } });
-        if (!r.ok) throw new Error();
+        if ([404, 405, 501, 503].includes(r.status)) { status.textContent = ''; return handOff(); } // backend not set up yet
+        if (!r.ok) {
+          const msg = (await r.json().catch(() => ({}))).error;
+          throw new Error(msg && !/_/.test(msg) ? msg : '');
+        }
         form.reset(); sessionStorage.removeItem('scos-design');
+        const prev = document.querySelector('#design-preview'); if (prev) prev.innerHTML = '';
         status.textContent = 'Thanks! We received your request and will reach out within one business day.';
-      } catch { status.textContent = 'Something went wrong. Please call or text us instead.'; }
+      } catch (err) {
+        status.textContent = err.message || 'Something went wrong. Please call or text us at (316) 416-5496.';
+      } finally { btn.disabled = false; }
     });
   }
 

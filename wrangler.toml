@@ -11,3 +11,9 @@ DAILY_LIMIT = "6"
 # Secrets are NOT stored here. Add them with:
 #   npx wrangler pages secret put GEMINI_API_KEY
 # or in the Cloudflare dashboard: Pages project > Settings > Variables and Secrets (type: Secret).
+
+# Daily AI-design limit per visitor (recommended). Create a KV namespace in Cloudflare (Workers & Pages > KV),
+# then uncomment and paste its ID:
+# [[kv_namespaces]]
+# binding = "VIZ_KV"
+# id = "paste-namespace-id-here"

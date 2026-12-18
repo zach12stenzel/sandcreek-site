@@ -271,3 +271,11 @@ footer .legal{border-top:1px solid rgba(255,255,255,.12);margin-top:40px;padding
 .ss-dots button{width:9px;height:9px;padding:0;border-radius:50%;border:0;background:var(--line);cursor:pointer}
 .ss-dots button.on{background:var(--ochre);width:22px;border-radius:5px}
 @media (prefers-reduced-motion:reduce){.slide{transition:none}}
+
+/* ---------- Privacy / 404 pages ---------- */
+.btn-ghost-dark{border-color:var(--green-900);color:var(--green-900);background:transparent}
+.btn-ghost-dark:hover{background:var(--green-900);color:#fff}
+.prose h1{font-size:clamp(2rem,4vw,3rem)}
+.prose h2{font-size:1.35rem;margin-top:1.6em}
+.prose p{line-height:1.7}
+.legal a{color:inherit}

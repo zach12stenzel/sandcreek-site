@@ -41,8 +41,9 @@ CONFIG = {
     "instagram_posts": [],  # e.g. ["https://www.instagram.com/p/XXXXXXXX/"]
     # Optional live IG feed widget (Behold.so, free tier): paste your feed id
     "behold_feed_id": "",
-    # Quote form backend. Leave "" to open the visitor's email app instead.
-    "form_endpoint": "",  # e.g. "https://formspree.io/f/abcdwxyz"
+    # Quote form backend. "/api/quote" is the built-in Cloudflare function (functions/api/quote.js), which
+    # emails requests once RESEND_API_KEY and QUOTE_TO_EMAIL are set. Until then the form falls back to a text message.
+    "form_endpoint": "/api/quote",
     # Cloudflare Turnstile site key for the AI Design Studio (optional)
     "turnstile_site_key": "",
     # Google Analytics 4 measurement id (optional)
@@ -303,7 +304,7 @@ def json_ld():
     return '<script type="application/ld+json">' + json.dumps(data) + "</script>"
 
 
-def head(title, desc, page, image="assets/img/og-image.jpg", extra=""):
+def head(title, desc, page, image="assets/img/og-image.jpg", extra="", base=""):
     ga = ""
     if C["ga4_id"]:
         ga = (f'<script async src="https://www.googletagmanager.com/gtag/js?id={C["ga4_id"]}"></script>'
@@ -312,7 +313,7 @@ def head(title, desc, page, image="assets/img/og-image.jpg", extra=""):
     return f'''<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8">{base}
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
@@ -322,7 +323,7 @@ def head(title, desc, page, image="assets/img/og-image.jpg", extra=""):
 <meta property="og:url" content="{url}"><meta property="og:image" content="https://{C['domain']}/{image}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#222222">
-<link rel="icon" href="assets/img/badge-32.png" sizes="32x32"><link rel="icon" href="assets/img/badge-192.png" sizes="192x192"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png">
+<link rel="icon" href="assets/img/badge-32.png" sizes="32x32"><link rel="icon" href="assets/img/badge-192.png" sizes="192x192"><link rel="apple-touch-icon" href="assets/img/apple-touch-icon.png"><link rel="manifest" href="site.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/style.css">
@@ -368,7 +369,7 @@ def footer():
       <li>{e(C['city'])}, {e(C['region'])}</li><li>{e(C['hours'])}</li>
     </ul></div>
   </div>
-  <div class="legal"><span>© <span id="year">2026</span> {e(C['legal_name'])}. All rights reserved.</span><span>Licensed &amp; insured · {e(C['domain'])}</span></div>
+  <div class="legal"><span>© <span id="year">2026</span> {e(C['legal_name'])}. All rights reserved.</span><span><a href="privacy.html">Privacy</a> · Licensed &amp; insured · {e(C['domain'])}</span></div>
 </div></footer>
 <a class="fab" href="{TEL}">📞 Call now</a>
 <script src="assets/js/main.js" defer></script>
@@ -682,6 +683,59 @@ def page_contact():
 {social_section()}''' + footer()
 
 
+def page_privacy():
+    contact = f'call or text <a href="{TEL}">{e(C["phone"])}</a>' + (f' or email <a href="mailto:{e(C["email"])}">{e(C["email"])}</a>' if C["email"] else "")
+    return head(f"Privacy Policy | {C['name']}", f"How {C['name']} handles the information you share through this website.", "privacy.html") + f'''
+<section><div class="wrap prose" style="max-width:780px">
+  <p class="eyebrow">Legal</p><h1>Privacy policy</h1>
+  <p><em>Last updated December 2026</em></p>
+  <p>{e(C['legal_name'])} ("we") runs {e(C['domain'])}. This page explains what information the site collects and how we use it.</p>
+  <h2>Quote requests</h2>
+  <p>When you send the quote form, we receive the details you enter (name, phone, email, address, services and project notes) so we can contact you about your project. We do not sell or share this information with anyone for marketing.</p>
+  <h2>AI Design Studio</h2>
+  <p>If you upload a photo of your yard, it is sent to an image-generation service (Google Gemini) to create your design concept, and the result is shown back to you. We don't keep your photo on our servers. If you choose to attach the concept to a quote request, a small copy is sent to us with your request.</p>
+  <h2>Embedded content</h2>
+  <p>Some pages show content from Facebook, Instagram and Google Maps. Those services may set their own cookies and collect usage data under their own privacy policies.</p>
+  <h2>Analytics</h2>
+  <p>We may use basic, privacy-respecting visitor statistics to understand which pages are useful. These do not identify you personally.</p>
+  <h2>Your choices</h2>
+  <p>To ask what information we hold about you, or to have it deleted, {contact}.</p>
+</div></section>''' + footer()
+
+
+def page_404():
+    # Served by Cloudflare Pages for any missing URL, so links and assets must resolve from the site root.
+    return head(f"Page not found | {C['name']}", "This page could not be found.", "404.html", extra='<meta name="robots" content="noindex">', base='<base href="/">') + f'''
+<section style="padding:120px 0"><div class="wrap" style="text-align:center;max-width:640px">
+  <p class="eyebrow">404</p><h1>We couldn't find that page</h1>
+  <p>The link may be old or mistyped. Here are some good places to start:</p>
+  <p style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:20px">
+    <a class="btn btn-primary" href="index.html">Home</a><a class="btn btn-ghost-dark" href="gallery.html">Gallery</a>
+    <a class="btn btn-ghost-dark" href="contact.html#quote">Free quote</a><a class="btn btn-ghost-dark" href="{TEL}">Call {e(C["phone"])}</a></p>
+</div></section>''' + footer()
+
+
+MANIFEST = {
+    "name": C["name"], "short_name": "Sand Creek", "start_url": "/", "display": "standalone",
+    "background_color": "#faf7f0", "theme_color": "#222222",
+    "icons": [{"src": "assets/img/badge-192.png", "sizes": "192x192", "type": "image/png"},
+              {"src": "assets/img/badge-512.png", "sizes": "512x512", "type": "image/png"},
+              {"src": "assets/img/apple-touch-icon.png", "sizes": "180x180", "type": "image/png"}],
+}
+
+# Cloudflare Pages response headers: security basics + caching (asset names aren't hashed, so cache 1 week, not forever).
+HEADERS = """/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: SAMEORIGIN
+  Permissions-Policy: geolocation=(), microphone=(), camera=(self)
+/assets/*
+  Cache-Control: public, max-age=604800
+/*.html
+  Cache-Control: public, max-age=0, must-revalidate
+"""
+
+
 def write(name, content):
     (ROOT / name).write_text(content, encoding="utf-8")
     print("wrote", name)
@@ -694,7 +748,11 @@ if __name__ == "__main__":
     write("gallery.html", page_gallery())
     write("design-studio.html", page_studio())
     write("contact.html", page_contact())
-    pages = ["", *[g["slug"] + ".html" for g in GROUPS], "gallery.html", "design-studio.html", "contact.html"]
+    write("privacy.html", page_privacy())
+    write("404.html", page_404())
+    write("site.webmanifest", json.dumps(MANIFEST, indent=2) + "\n")
+    write("_headers", HEADERS)
+    pages = ["", *[g["slug"] + ".html" for g in GROUPS], "gallery.html", "design-studio.html", "contact.html", "privacy.html"]
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"  <url><loc>https://{C['domain']}/{p}</loc></url>\n" for p in pages) + "</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: https://{C['domain']}/sitemap.xml\n")
