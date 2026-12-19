@@ -1,4 +1,4 @@
-// Cloudflare Pages Function: POST /api/visualize
+// Cloudflare Worker route (see src/worker.js): POST /api/visualize
 // Turns a customer's yard photo + idea into a photorealistic landscape concept.
 //
 // Environment variables (Cloudflare dashboard > Pages project > Settings > Variables):

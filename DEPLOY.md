@@ -1,34 +1,27 @@
 # Launch checklist: sandcreekoutdoorservicesinc.ai
 
 The site is finished and lives in GitHub at `zach12stenzel/sandcreek-site`. These steps put it live on
-**Cloudflare Pages** (free) and connect your domain. Every later push to the `main` branch updates the live
+**Cloudflare Workers** (free) and connect your domain. Every later push to the `main` branch updates the live
 site automatically within a minute or two.
 
 ---
 
-## Step 1: Create the Cloudflare Pages project (about 5 minutes)
-1. Sign up or log in at **dash.cloudflare.com**.
-2. Go to **Workers & Pages → Create → Pages → Connect to Git**.
-3. Connect your GitHub account and pick the repo **zach12stenzel/sandcreek-site**.
-4. Build settings:
-   | Setting | Value |
-   |---|---|
-   | Production branch | `main` |
-   | Framework preset | `None` |
-   | Build command | *(leave empty)* |
-   | Build output directory | `/` |
-5. Click **Save and Deploy**. You get a free address like `sandcreek-site.pages.dev`. Open it and click around.
+## Step 1: Deploy as a Cloudflare Worker (already set up)
 
-> The pages are already generated and committed, so Cloudflare doesn't need to run `build.py`.
-> Plain settings (like `DAILY_LIMIT`) live in `wrangler.toml`; only secrets (API keys) are added in the dashboard.
-> Cloudflare also serves `/contact` for `contact.html` automatically, and shows `404.html` for missing pages.
+The site deploys as a **Worker with static assets** named `sandcreek-site`, connected to this GitHub repo
+(Workers & Pages > sandcreek-site > Settings > Build). Every push to `main` redeploys automatically.
 
----
+Build settings: **Build command** empty, **Deploy command** `npx wrangler deploy`, root directory `/`.
+`wrangler.toml` holds everything else: the assets folder, the 404 page, the `/api/*` routes (`src/worker.js`),
+the variables and the KV binding. Secrets below go under the Worker's **Settings > Variables and Secrets**.
+
+To serve the custom domain: Worker > Settings > Domains & Routes > Add > Custom domain >
+`sandcreekoutdoorservicesinc.ai`, then again for `www.sandcreekoutdoorservicesinc.ai`.
 
 ## Step 2: Turn on the AI Design Studio (about 5 minutes)
 1. Get a Gemini API key at **aistudio.google.com → Get API key**. Turn on billing in Google Cloud for
    image generation; each design costs a few cents.
-2. In Cloudflare: **your Pages project → Settings → Variables and Secrets → Add**
+2. In Cloudflare: **your Worker → Settings → Variables and Secrets → Add**
    * `GEMINI_API_KEY`: type **Secret**, paste the key.
 3. **Strongly recommended:** add a daily limit so nobody can run up your bill:
    * **Workers & Pages → KV → Create namespace** named `viz-limits`, and copy its **ID**.
@@ -37,7 +30,7 @@ site automatically within a minute or two.
      (or give Claude the ID and ask it to do this).
    * Each visitor then gets 6 designs per day. Change it with `DAILY_LIMIT` in `wrangler.toml`.
 4. Optional bot protection: create a **Turnstile** widget in Cloudflare. Put the *site key* in `build.py` →
-   `turnstile_site_key`, and add the *secret key* as a Pages secret named `TURNSTILE_SECRET`.
+   `turnstile_site_key`, and add the *secret key* as a Worker secret named `TURNSTILE_SECRET`.
 5. **Deployments → Retry deployment** (secrets apply to new deployments). Then try the Design Studio with a yard photo.
 
 ---
@@ -46,7 +39,7 @@ site automatically within a minute or two.
 Until this is done, the quote form opens a **text message to (316) 416-5496** with the request filled in,
 so leads still reach you.
 1. Sign up at **resend.com** (free: 3,000 emails/month) and create an API key.
-2. In the Pages project → **Settings → Variables and Secrets**, add:
+2. In the Worker → **Settings → Variables and Secrets**, add:
    * `RESEND_API_KEY`: Secret, the key from Resend.
    * `QUOTE_TO_EMAIL`: Secret, the inbox that should get quote requests.
 3. Retry the deployment and send yourself a test request from the Contact page.
@@ -57,7 +50,7 @@ so leads still reach you.
 
 ## Step 4: Connect sandcreekoutdoorservicesinc.ai from Squarespace Domains (15 minutes + DNS wait)
 The domain stays **registered and paid for at Squarespace**. Only its DNS (where it points) moves to Cloudflare,
-which is free and is the only way the bare address (without `www`) can reach a Cloudflare Pages site.
+which is free and is the only way the bare address (without `www`) can reach a Cloudflare Worker.
 
 > **Why not host the site itself on Squarespace?** Squarespace can't import a hand-built site like this one, and it
 > can't run the AI Design Studio or the quote emailer. You'd have to rebuild every page in its editor and lose those
@@ -70,7 +63,7 @@ which is free and is the only way the bare address (without `www`) can reach a C
    * **Domain Nameservers → Use custom nameservers** → enter Cloudflare's two nameservers → Save.
    * Squarespace's own DNS records stop being used after this, so anything you need, add it in Cloudflare instead.
 3. Wait for Cloudflare to email you that the domain is **Active**. `.ai` domains usually take a few hours, up to 24.
-4. **Cloudflare → your Pages project → Custom domains → Set up a custom domain** → add `sandcreekoutdoorservicesinc.ai`,
+4. **Cloudflare → your Worker → Custom domains → Set up a custom domain** → add `sandcreekoutdoorservicesinc.ai`,
    then add `www.sandcreekoutdoorservicesinc.ai` too. Cloudflare creates the DNS records itself.
 5. HTTPS is automatic. The site is live at https://sandcreekoutdoorservicesinc.ai
 6. Optional, later: once DNSSEC is off and the domain is on Cloudflare, you can re-enable DNSSEC from Cloudflare
@@ -107,7 +100,7 @@ This only *receives*: replies still come from your Gmail address. Switch to Opti
 (turn Email Routing off first).
 
 **Then put the email to work on the website**
-* Cloudflare Pages secret `QUOTE_TO_EMAIL` = `zach@sandcreekoutdoorservicesinc.ai` (quote requests go there).
+* Cloudflare Worker secret `QUOTE_TO_EMAIL` = `zach@sandcreekoutdoorservicesinc.ai` (quote requests go there).
 * Show it on the site: rebuild with `SITE_EMAIL=zach@sandcreekoutdoorservicesinc.ai python3 build.py` and push,
   or ask Claude to do it. Wait until the mailbox works so no messages bounce.
 * Optional: send quote emails from your own domain. In Resend → **Domains**, add `sandcreekoutdoorservicesinc.ai`

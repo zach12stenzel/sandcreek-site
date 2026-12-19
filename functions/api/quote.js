@@ -1,4 +1,4 @@
-// Cloudflare Pages Function: POST /api/quote
+// Cloudflare Worker route (see src/worker.js): POST /api/quote
 // Emails each quote request from the contact form to the business via Resend (https://resend.com, free tier).
 //
 // Set these in Cloudflare Pages > Settings > Variables and Secrets (never in this file):

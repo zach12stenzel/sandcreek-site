@@ -1,6 +1,6 @@
 # Sand Creek Outdoor Services: website
 
-A static, multi-page site with an AI landscape design tool. The site is built to deploy on **Cloudflare Pages**, which hosts the static files and runs the `/api/visualize` function. It's free for this size of site.
+A static, multi-page site with an AI landscape design tool. The site is built to deploy as a **Cloudflare Worker with static assets** (`wrangler.toml`, `src/worker.js`), which hosts the static files and runs `/api/visualize` and `/api/quote`. It's free for this size of site.
 
 ## Pages
 | File | Tab |
@@ -16,7 +16,7 @@ A static, multi-page site with an AI landscape design tool. The site is built to
 | design-studio.html | AI Design Studio |
 | contact.html | Quote form (pre-fills from service buttons and AI designs) |
 | privacy.html | Privacy policy (linked in the footer) |
-| 404.html | Shown by Cloudflare Pages for any missing page |
+| 404.html | Shown by Cloudflare for any missing page |
 
 ## 1. Fill in your business details
 Open `build.py`, edit the `CONFIG` block (phone, city, Facebook / Instagram / Google Business links, review link), then run:
@@ -37,7 +37,7 @@ All pages, `sitemap.xml`, `robots.txt`, `site.webmanifest` and `_headers` are re
 ## 3. Quote form (`functions/api/quote.js`)
 The form posts to the built-in `/api/quote` function, which emails each request to you through Resend (free tier: 3,000 emails/month). The reply-to is the customer's email, and AI Design Studio concepts arrive as an attachment.
 
-In Cloudflare Pages → Settings → Variables and secrets, add:
+In Cloudflare → Workers & Pages → sandcreek-site → Settings → Variables and secrets, add:
 | Variable | Value |
 |---|---|
 | `RESEND_API_KEY` (secret) | From resend.com → API Keys |

@@ -1,0 +1,13 @@
+.git
+.gitignore
+.assetsignore
+.dev.vars
+.dev.vars.example
+.wrangler
+node_modules
+functions
+src
+build.py
+__pycache__
+*.md
+wrangler.toml
