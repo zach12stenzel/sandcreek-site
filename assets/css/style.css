@@ -279,3 +279,6 @@ footer .legal{border-top:1px solid rgba(255,255,255,.12);margin-top:40px;padding
 .prose h2{font-size:1.35rem;margin-top:1.6em}
 .prose p{line-height:1.7}
 .legal a{color:inherit}
+
+/* tap-to-call numbers inside text */
+a.tel{white-space:nowrap;font-weight:600}

@@ -276,6 +276,11 @@ e = html.escape
 C = CONFIG
 TEL = "tel:" + "".join(ch for ch in C["phone"] if ch.isdigit() or ch == "+")
 SMS = "sms:" + TEL[4:]
+
+
+def link_phone(text):
+    """Turn the business phone number in already-escaped text into a tap-to-call link."""
+    return text.replace(e(C["phone"]), f'<a class="tel" href="{TEL}">{e(C["phone"])}</a>')
 # Email is optional: with none set, email links are left out and the quote form falls back to a text message.
 EMAIL_LI = f'<li><a href="mailto:{e(C["email"])}">{e(C["email"])}</a></li>' if C["email"] else ""
 EMAIL_BTN = f'<a class="btn btn-ghost" href="mailto:{e(C["email"])}">Email us</a>' if C["email"] else f'<a class="btn btn-ghost" href="{SMS}">Text us</a>'
@@ -452,7 +457,7 @@ def service_area_section():
     q = C["google_maps_query"].replace(" ", "+")
     return f'''<section id="service-area"><div class="wrap">
   <div class="section-head"><div><span class="eyebrow">Service area</span><h2>Proudly based in Newton, Kansas</h2>
-  <p class="lead">We serve Newton and the surrounding towns of Harvey County and south-central Kansas. Not sure if you're in range? Call or text {e(C['phone'])}.</p></div></div>
+  <p class="lead">We serve Newton and the surrounding towns of Harvey County and south-central Kansas. Not sure if you're in range? <a href="{TEL}">Call</a> or <a href="{SMS}">text</a> <a class="tel" href="{TEL}">{e(C['phone'])}</a>.</p></div></div>
   <div class="area-grid">
     <div class="area-map reveal" aria-hidden="true"><svg viewBox="0 0 300 300">
       <circle cx="150" cy="150" r="140" fill="#f6efd9" stroke="#c4922f" stroke-width="2" stroke-dasharray="6 6"/>
@@ -580,7 +585,7 @@ def page_group(g):
             media = f'<div class="seasonal-art" style="background:radial-gradient(circle at 30% 20%,{"#3b6a86,#14283a" if icon=="snow" else "#7a2b2b,#1c1c1b"})">{ICONS[icon].replace("<svg", "<svg fill=none stroke=white stroke-width=1.3")}</div>'
         q = html.escape(name, quote=True)
         blocks.append(f'''<article class="svc reveal" id="{anchor}"><div class="svc-media">{media}</div><div>
-  <h2>{e(name)}</h2><p class="lead">{e(desc)}</p>
+  <h2>{e(name)}</h2><p class="lead">{link_phone(e(desc))}</p>
   <ul class="checks">{"".join(f"<li>{e(b)}</li>" for b in bullets)}</ul>
   <a class="btn btn-green" href="contact.html?service={q}#quote">Quote {e(name.lower())}</a></div></article>''')
     actions = '<a class="btn btn-primary" href="contact.html#quote">Get a free quote</a>'
