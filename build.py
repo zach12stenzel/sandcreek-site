@@ -25,7 +25,7 @@ CONFIG = {
     "postal_code": "67114",
     "geo": (38.0467, -97.3450),          # Newton, KS (center of the service radius)
     "service_area": "Newton, KS and surrounding towns",
-    "hours": "Mon–Sat 7am–7pm · 24/7 snow response",
+    "hours": "Mon–Sat 7am–7pm · 24/7 emergency tree & snow response",
     # Service radius by type (miles from Newton) + example towns (approximate, straight-line)
     "radius_mowing": 20,
     "radius_extended": 45,   # tree work, land clearing, landscaping
@@ -105,9 +105,12 @@ GROUPS = [
   },
   {
     "slug": "tree-services", "radius": "radius_extended", "nav": "Tree Services", "title": "Tree Services & Land Clearing",
-    "tagline": "Safe trimming, clean removals, stump grinding and overgrown lot clearing.",
+    "tagline": "24/7 emergency tree service, safe trimming, clean removals, stump grinding and overgrown lot clearing.",
     "broll": "broll-trees", "icon": "tree", "card_img": "birch-trim-front.jpg",
     "services": [
+      ("24/7 Emergency Tree Service", "emergency-tree-service", "street-tree-prune.jpg", None,
+       "Storm knocked a tree onto your house, car, fence or driveway? Call (316) 416-5496 any time, day or night, 7 days a week. We respond fast to make it safe, remove the hazard and clean up the mess.",
+       ["Answered 24 hours a day, 7 days a week", "Fallen & split trees on homes, cars and fences", "Blocked driveways, roads & lots cleared", "Storm cleanup & haul-off"]),
       ("Tree Trimming", "tree-trimming", "birch-trim-street.jpg", None,
        "Structural pruning, crown raising over roofs, drives and sidewalks, deadwood removal and storm-damage cleanup for residential and commercial properties.",
        ["Crown raising & clearance", "Deadwood & storm damage", "Ornamental & fruit tree pruning", "Commercial lot & street trees"]),
@@ -519,7 +522,7 @@ def page_index():
         f"From weekly mowing to tree removal, decks, drainage and snow plowing — one local crew for every season in {e(C['service_area'])}.",
         "broll-hero",
         f'<a class="btn btn-primary" href="contact.html#quote">Get a free quote</a><a class="btn btn-ghost" href="design-studio.html">✨ Design my yard with AI</a>',
-        chips='<div class="badges"><span>✔ Licensed &amp; insured</span><span>✔ Residential &amp; commercial</span><span>✔ Free estimates</span><span>✔ ' + str(total) + '+ services</span></div>'
+        chips='<div class="badges"><span>✔ Licensed &amp; insured</span><span>✔ Residential &amp; commercial</span><span>✔ Free estimates</span><span>✔ 24/7 emergency tree service</span><span>✔ ' + str(total) + '+ services</span></div>'
     ) + f'''
 <section><div class="wrap">
   <div class="section-head"><div><span class="eyebrow">What we do</span><h2>Every outdoor service, one trusted team</h2>
