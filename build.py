@@ -7,6 +7,8 @@ Every .html page in this folder is regenerated from this file.
 """
 import html, json, os, pathlib, urllib.parse
 
+SLOGAN = "If It’s Outside, Make One Call, We’ll Take Care of It All"
+
 ROOT = pathlib.Path(__file__).parent
 
 # ---------------------------------------------------------------------------
@@ -356,7 +358,8 @@ def footer():
   <div class="cols">
     <div>
       <a class="brand" href="index.html"><img src="assets/img/logo-white.webp" width="900" height="216" alt="Sand Creek Outdoor Services" loading="lazy"></a>
-      <p style="margin-top:14px">Full-service lawn, landscape, tree, construction and seasonal services for homes and businesses across {e(C['service_area'])}.</p>
+      <p style="margin-top:14px"><strong>{e(SLOGAN)}</strong></p>
+      <p>Full-service lawn, landscape, tree, construction and seasonal services for homes and businesses across {e(C['service_area'])}.</p>
       <div class="social">{social_links()}</div>
     </div>
     <div><h4>Services</h4><ul>{groups}</ul></div>
@@ -369,7 +372,7 @@ def footer():
       <li>{e(C['city'])}, {e(C['region'])}</li><li>{e(C['hours'])}</li>
     </ul></div>
   </div>
-  <div class="legal"><span>© <span id="year">2026</span> {e(C['legal_name'])}. All rights reserved.</span><span><a href="privacy.html">Privacy</a> · Licensed &amp; insured · {e(C['domain'])}</span></div>
+  <div class="legal"><span>© <span id="year">2026</span> {e(C['legal_name'].rstrip('.'))}. All rights reserved.</span><span><a href="privacy.html">Privacy</a> · Licensed &amp; insured · {e(C['domain'])}</span></div>
 </div></footer>
 <a class="fab" href="{TEL}">📞 Call now</a>
 <script src="assets/js/main.js" defer></script>
@@ -512,7 +515,7 @@ def page_index():
                 f"{C['name']} of Newton, KS: lawn mowing, fertilizing, landscaping, tree trimming, stump grinding, land clearing, fences, decks, drainage, snow removal and Christmas lights in Newton, Hesston, Halstead, Wichita, McPherson and surrounding towns.",
                 "index.html") + hero(
         "Lawn · Landscape · Trees · Construction · Snow",
-        "Outdoor work done right, all year long.",
+        SLOGAN,
         f"From weekly mowing to tree removal, decks, drainage and snow plowing — one local crew for every season in {e(C['service_area'])}.",
         "broll-hero",
         f'<a class="btn btn-primary" href="contact.html#quote">Get a free quote</a><a class="btn btn-ghost" href="design-studio.html">✨ Design my yard with AI</a>',
@@ -736,7 +739,23 @@ HEADERS = """/*
 """
 
 
+SM_DIR = ROOT / "assets/img/sm"   # 1200px copies of the 2400px photos, for phones and small cards
+
+
+def add_srcset(html_text):
+    import re
+    def rep(m):
+        f = m.group(2)
+        if not (SM_DIR / f).exists():
+            return m.group(0)
+        return (f'{m.group(1)}src="{IMG}{f}" srcset="{IMG}sm/{f} 1200w, {IMG}{f} 2400w" '
+                f'sizes="(max-width: 760px) 100vw, 50vw"')
+    return re.sub(r'(<img\b[^>]*?)src="assets/img/([\w.-]+\.jpg)"', rep, html_text)
+
+
 def write(name, content):
+    if name.endswith(".html"):
+        content = add_srcset(content)
     (ROOT / name).write_text(content, encoding="utf-8")
     print("wrote", name)
 
