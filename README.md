@@ -11,6 +11,7 @@ A static, multi-page site with an AI landscape design tool. The site is built to
 | tree-services.html | Tree trimming · Tree removal · Stump grinding · Land clearing |
 | construction.html | Decks & fences · Excavation/drainage/grading · Driveways · Minor demolition |
 | seasonal.html | Leaf removal & fall cleanup · Snow removal · Christmas light installation |
+| snow-removal-newton-ks.html | Snow removal search landing page (linked from Seasonal and the footer) |
 | property-services.html | Junk removal · Handyman repairs |
 | gallery.html | Filterable photo gallery, lightbox, B-roll reels |
 | design-studio.html | AI Design Studio |

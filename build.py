@@ -361,6 +361,7 @@ def head(title, desc, page, image="assets/img/og-image.jpg", extra="", base=""):
 
 def footer():
     groups = "".join(f'<li><a href="{g["slug"]}.html">{e(g["title"])}</a></li>' for g in GROUPS)
+    groups += f'<li><a href="{SNOW_PAGE}">Snow Removal in Newton</a></li>'
     return f'''</main>
 <footer class="site"><div class="wrap">
   <div class="cols">
@@ -584,10 +585,11 @@ def page_group(g):
             icon = "snow" if "Snow" in name else "spark"
             media = f'<div class="seasonal-art" style="background:radial-gradient(circle at 30% 20%,{"#3b6a86,#14283a" if icon=="snow" else "#7a2b2b,#1c1c1b"})">{ICONS[icon].replace("<svg", "<svg fill=none stroke=white stroke-width=1.3")}</div>'
         q = html.escape(name, quote=True)
+        more = f' <a class="btn btn-ghost dark" href="{SNOW_PAGE}">More on snow removal</a>' if anchor == "snow-removal" else ""
         blocks.append(f'''<article class="svc reveal" id="{anchor}"><div class="svc-media">{media}</div><div>
   <h2>{e(name)}</h2><p class="lead">{link_phone(e(desc))}</p>
   <ul class="checks">{"".join(f"<li>{e(b)}</li>" for b in bullets)}</ul>
-  <a class="btn btn-green" href="contact.html?service={q}#quote">Quote {e(name.lower())}</a></div></article>''')
+  <a class="btn btn-green" href="contact.html?service={q}#quote">Quote {e(name.lower())}</a>{more}</div></article>''')
     actions = '<a class="btn btn-primary" href="contact.html#quote">Get a free quote</a>'
     if g["slug"] in ("landscaping", "construction", "lawn-care"):
         actions += '<a class="btn btn-ghost" href="design-studio.html">✨ Visualize it with AI</a>'
@@ -596,6 +598,56 @@ def page_group(g):
         hero("Services", e(g["title"]), e(g["tagline"]), g["broll"], actions, short=True, chips=chips) + \
         f'<div class="svc-tabs"><div class="wrap" role="navigation" aria-label="Service categories">{tabs}</div></div>' + area_note(g) + \
         f'<section><div class="wrap">{"".join(blocks)}</div></section>' + cta_band() + footer()
+
+
+SNOW_PAGE = "snow-removal-newton-ks.html"
+SNOW_FAQ = [
+    ("How much does snow removal cost?",
+     "It depends on the size of the area and how much snow there is. You can pay per push or set up a seasonal contract. Estimates are free, with no pressure."),
+    ("Can I set it up before it snows?",
+     "Yes. Call or text now and we'll get your property details ahead of the next storm."),
+    ("Do you work nights and weekends?",
+     "Yes. We monitor storms, and our snow response is 24/7."),
+    ("Do you treat ice?",
+     "Yes. We can apply ice melt to driveways, walks and lots."),
+]
+
+
+def page_snow():
+    """Search landing page for snow removal. Linked from the seasonal page and the footer, not the main menu."""
+    quote = "contact.html?service=Snow Removal#quote"
+    call = f'<a class="btn btn-ghost" href="{TEL}">Call {e(C["phone"])}</a>'
+
+    def block(title, lead, bullets, img, alt):
+        return f'''<article class="svc reveal"><div class="svc-media"><img loading="lazy" src="{IMG}{img}" alt="{e(alt)}"></div><div>
+  <h2>{e(title)}</h2><p class="lead">{e(lead)}</p>
+  <ul class="checks">{"".join(f"<li>{e(b)}</li>" for b in bullets)}</ul>
+  <a class="btn btn-green" href="{quote}">Get a snow removal quote</a></div></article>'''
+
+    blocks = block("Driveways and walks for homes", "Get out of the driveway without picking up a shovel.",
+                   ["Driveway plowing", "Sidewalk & front walk shoveling", "Ice melt application", "Per-push or seasonal plans"],
+                   "snow-plow-truck-night.jpg", "Sand Creek plow truck clearing snow at night") + \
+        block("Lots and entrances for businesses", "Keep your parking lot and walkways clear for customers and staff.",
+              ["Parking lot plowing", "Entrance & walkway shoveling", "Ice melt application", "Seasonal contracts available"],
+              "snow-commercial-lot.jpg", "Commercial lot being cleared of snow by Sand Creek")
+    faq = "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in SNOW_FAQ)
+    towns = "".join(f"<li>{e(x)}</li>" for x in C["towns_20"])
+    return head(f"Snow Removal in Newton, KS | {C['name']}",
+                f"Snow plowing, shoveling and ice melt for homes and businesses within {C['radius_mowing']} miles of Newton, KS. 24/7 snow response, free estimates. {C['phone']}.",
+                SNOW_PAGE, image=IMG + "snow-plow-truck-night.jpg") + \
+        hero("24/7 snow response", "Snow Removal in Newton, KS",
+             "Snow doesn't wait for business hours, and neither do we. Plowing, shoveling and ice melt for homes and businesses in Newton and nearby towns.",
+             "broll-snow", f'<a class="btn btn-primary" href="{quote}">Get a free quote</a>{call}', short=True) + \
+        f'''<section><div class="wrap">{blocks}</div></section>
+<section class="alt"><div class="wrap">
+  <div class="section-head"><div><span class="eyebrow">Service area</span><h2>Where we clear snow</h2>
+  <p class="lead">We're based in Newton and clear snow within about {C['radius_mowing']} miles. A little farther out? <a href="{TEL}">Call</a> or <a href="{SMS}">text</a> and ask.</p></div></div>
+  <ul class="towns">{towns}</ul></div></section>
+<section><div class="wrap" style="max-width:820px"><span class="eyebrow">Common questions</span><h2>Snow removal questions</h2>{faq}</div></section>
+<section style="padding-top:0"><div class="wrap"><div class="cta-band reveal">
+  <div><h2>Get ahead of the next snow</h2><p style="margin:.4em 0 0;color:var(--sand-200)">Free, no-pressure estimates. Licensed and insured.</p></div>
+  <div class="hero-actions" style="margin:0"><a class="btn btn-primary" href="{quote}">Get my free quote</a>{call}</div>
+</div></div></section>''' + footer()
 
 
 def page_gallery():
@@ -772,6 +824,7 @@ if __name__ == "__main__":
     write("index.html", page_index())
     for g in GROUPS:
         write(g["slug"] + ".html", page_group(g))
+    write(SNOW_PAGE, page_snow())
     write("gallery.html", page_gallery())
     write("design-studio.html", page_studio())
     write("contact.html", page_contact())
@@ -779,7 +832,7 @@ if __name__ == "__main__":
     write("404.html", page_404())
     write("site.webmanifest", json.dumps(MANIFEST, indent=2) + "\n")
     write("_headers", HEADERS)
-    pages = ["", *[g["slug"] + ".html" for g in GROUPS], "gallery.html", "design-studio.html", "contact.html", "privacy.html"]
+    pages = ["", *[g["slug"] + ".html" for g in GROUPS], SNOW_PAGE, "gallery.html", "design-studio.html", "contact.html", "privacy.html"]
     write("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
           + "".join(f"  <url><loc>https://{C['domain']}/{p}</loc></url>\n" for p in pages) + "</urlset>\n")
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: https://{C['domain']}/sitemap.xml\n")
